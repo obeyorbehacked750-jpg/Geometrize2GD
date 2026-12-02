@@ -1,11 +1,14 @@
+#pragma once
+
 #include "../core/jsonToGDO.h"
 
 #include <Geode/ui/TextInput.hpp>
 #include <Geode/ui/Popup.hpp>
 #include <Geode/utils/async.hpp>
 #include <Geode/utils/file.hpp>
+#include <asp/fs/Path.hpp>
 
-class ImportPopup : public geode::Popup, TextInputDelegate {
+class ImportPopup : public geode::Popup {
     enum class State {
         SelectJson,
         ParsedJson
@@ -15,7 +18,7 @@ class ImportPopup : public geode::Popup, TextInputDelegate {
     bool m_allowedExit = true;
     int m_zOrderOffset = 0;
     int m_objsCount = 0;
-    float m_drawScale = 1;
+    float m_drawScale = 1.f;
     std::string m_objsString;
     std::string m_filename;
     cocos2d::CCPoint m_centerObjectPos;
@@ -30,18 +33,21 @@ class ImportPopup : public geode::Popup, TextInputDelegate {
     static constexpr cocos2d::CCSize m_popupSize = cocos2d::CCSize(275.f, 245.f);
     geode::async::TaskHolder<geode::utils::file::PickResult> m_pickHolder;
     geode::async::TaskHolder<std::optional<core::json2gdo::ParseResult>> m_parseHolder;
+
 protected:
     bool init(cocos2d::CCPoint selectedObjectPos);
     void onHelp(cocos2d::CCObject*);
     void importJSON(cocos2d::CCObject*);
     void onFilePicked(geode::utils::file::PickResult result);
     void parseTextAnimationStep(CCNode* node);
-    static arc::Future<std::optional<core::json2gdo::ParseResult>> parseJSON(std::filesystem::path path, core::json2gdo::ParseOptions options);
+    static arc::Future<std::optional<core::json2gdo::ParseResult>> parseJSON(asp::fs::Path path, core::json2gdo::ParseOptions options);
     void onJSONParsed(std::optional<core::json2gdo::ParseResult> result);
-    void textChanged(CCTextInputNode *p0) override;
+    void onScaleChanged(const std::string& text);
+    void onZLayerChanged(const std::string& text);
     void checkAlert(cocos2d::CCObject*);
     void place();
     void keyBackClicked() override;
+
 public:
     static ImportPopup* create(cocos2d::CCPoint selectedObjectPos);
 };
