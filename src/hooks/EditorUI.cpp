@@ -10,9 +10,17 @@ class $modify(MyEditorUI, EditorUI) {
 
 	void onImgToGD(CCObject*) {
 		auto* rawSelected = this->getSelectedObjects();
-		auto selectedObjs = CCArrayExt<GameObject*>(rawSelected);
+		if (!rawSelected) {
+			FLAlertLayer::create(
+				"Info",
+				"You have to choose <cg>exactly one</c> object to be the down-left corner of the image!",
+				"OK"
+			)->show();
+			return;
+		}
 
-		if (selectedObjs.size() != 1) {
+		auto selectedObjs = CCArrayExt<GameObject*>(rawSelected);
+		if (selectedObjs.size() != 1 || !selectedObjs[0]) {
 			FLAlertLayer::create(
 				"Info",
 				"You have to choose <cg>exactly one</c> object to be the down-left corner of the image!",
@@ -39,8 +47,9 @@ class $modify(MyEditorUI, EditorUI) {
 		if (btn && m_editButtonBar && m_editButtonBar->m_buttonArray) {
 			m_editButtonBar->m_buttonArray->addObject(btn);
 
-			auto rows = GameManager::sharedState()->getIntGameVariable("0049");
-			auto columns = GameManager::sharedState()->getIntGameVariable("0050");
+			auto* gm = GameManager::sharedState();
+			auto rows = gm ? gm->getIntGameVariable("0049") : 3;
+			auto columns = gm ? gm->getIntGameVariable("0050") : 9;
 			m_editButtonBar->reloadItems(rows, columns);
 		}
 	}
