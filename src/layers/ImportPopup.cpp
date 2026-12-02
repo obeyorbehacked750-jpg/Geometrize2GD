@@ -231,7 +231,7 @@ void ImportPopup::onFilePicked(file::PickResult result) {
         this->m_filename.clear();
     }
 
-    if (!path->view().ends_with(".json")) {
+    if (!path->view().endsWith(".json")) {
         return Notification::create(
             "Wrong file format. It must be a .json file!",
             NotificationIcon::Error
