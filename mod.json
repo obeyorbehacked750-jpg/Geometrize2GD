@@ -1,17 +1,17 @@
 {
 	"geode": "5.0.0-beta.2",
 	"gd": {
-		"win": "2.2081",
-		"android": "2.2081",
-		"mac": "2.2081",
-		"ios": "2.2081"
+		"win": "2.2091",
+		"android": "2.2091",
+		"mac": "2.2091",
+		"ios": "2.2091"
 	},
 	"version": "v1.1.2",
-	"id": "lawr0ne.geometrize2gd",
+	"id": "chipy.geometrize2gd",
 	"name": "Geometrize2GD",
-	"developer": "lawr0ne",
+	"developer": "chipy",
 	"description": "Simple parser from Geometrize format to GD",
-	"links": {"source": "https://github.com/lawr0ne/Geometrize2GD"},
+	"links": {"source": "https://github.com/obeyorbehacked750-jpg/Geometrize2GD"},
 	"tags": ["editor", "utility", "offline"],
 	"resources": {
 		"spritesheets": {
