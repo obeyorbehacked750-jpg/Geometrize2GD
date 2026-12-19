@@ -9,8 +9,20 @@
 #include <Geode/binding/EditorUI.hpp>
 #include <Geode/utils/web.hpp>
 #include <Geode/loader/Mod.hpp>
+#include <algorithm>
+#include <cctype>
 
 using namespace geode::prelude;
+
+namespace {
+    std::string toLowerCopy(std::string_view input) {
+        std::string out(input);
+        std::transform(out.begin(), out.end(), out.begin(), [](unsigned char c) {
+            return static_cast<char>(std::tolower(c));
+        });
+        return out;
+    }
+}
 
 ImportPopup* ImportPopup::create(CCPoint selectedObjectPos) {
     ImportPopup* ret = new ImportPopup();
@@ -214,10 +226,11 @@ void ImportPopup::onFilePicked(file::PickResult result) {
     });
 
     if (result.isErr()) {
-        return Notification::create(
+        Notification::create(
             fmt::format("Failed to open the file. Error: {}", result.err()),
             NotificationIcon::Error
         )->show();
+        return;
     }
 
     auto path = result.unwrap();
@@ -231,11 +244,17 @@ void ImportPopup::onFilePicked(file::PickResult result) {
         this->m_filename.clear();
     }
 
-    if (!path->view().endsWith(".json")) {
-        return Notification::create(
+    auto lowerName = toLowerCopy(this->m_filename);
+    auto lowerView = toLowerCopy(path->view());
+    bool looksLikeJson = lowerName.ends_with(".json") || lowerView.ends_with(".json");
+
+    // Android content URIs can omit .json in the path string; attempt JSON parsing if extension is missing.
+    if (!looksLikeJson && (lowerName.contains('.') || lowerView.contains('.'))) {
+        Notification::create(
             "Wrong file format. It must be a .json file!",
             NotificationIcon::Error
         )->show();
+        return;
     }
 
     enableBtns.cancel();
@@ -325,7 +344,7 @@ void ImportPopup::onJSONParsed(std::optional<core::json2gdo::ParseResult> result
         return;
     }
 
-    auto fileText = fmt::format("File: {}", this->m_filename);
+    auto fileText = fmt::format("File: {}", this->m_filename.empty() ? "selected.json" : this->m_filename);
     this->m_fileLabel->setString(fileText.c_str());
     this->m_fileLabel->limitLabelWidth(this->m_popupSize.width - 10, 0.45f, 0.2f);
 
@@ -370,6 +389,13 @@ void ImportPopup::place() {
     }
 
     auto activeEditorLayer = LevelEditorLayer::get();
+    if (!activeEditorLayer || !activeEditorLayer->m_editorUI) {
+        Notification::create(
+            "Open a level in the Editor to place objects!",
+            NotificationIcon::Warning
+        )->show();
+        return;
+    }
     auto activeEditorUI = activeEditorLayer->m_editorUI;
 
     activeEditorUI->onDeleteSelected(nullptr);
