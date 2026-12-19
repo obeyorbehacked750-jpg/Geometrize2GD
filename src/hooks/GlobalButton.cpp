@@ -37,7 +37,7 @@ namespace {
         menu->setID("geometrize2gd-global-menu"_spr);
         menu->addChild(btn);
 
-        auto* winSize = CCDirector::sharedDirector()->getWinSize();
+        auto winSize = CCDirector::sharedDirector()->getWinSize();
         menu->setPosition({winSize.width - 36.f, 36.f});
         return menu;
     }
